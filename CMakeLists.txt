@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.20)
+project(WindowedRPG LANGUAGES CXX)
+
+add_library(WindowedRPG STATIC
+    src/Floor.cpp
+    src/GameWindow.cpp
+    src/World.cpp
+    src/Sprite.cpp
+)
+target_compile_features(WindowedRPG PRIVATE cxx_std_20)
+target_compile_definitions(WindowedRPG PRIVATE UNICODE _UNICODE NOMINMAX)
+target_link_libraries(WindowedRPG PRIVATE gdiplus gdi32 user32 winmm)
+if(MSVC)
+    target_compile_options(WindowedRPG PRIVATE /W4 /utf-8)
+endif()
