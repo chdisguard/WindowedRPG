@@ -7,6 +7,7 @@ add_library(WindowedRPG STATIC
     src/GameWindow.cpp
     src/Scene.cpp
     src/World.cpp
+    src/FloatingWindow.cpp
     src/Sprite.cpp
 )
 target_compile_features(WindowedRPG PRIVATE cxx_std_20)
