@@ -175,6 +175,12 @@ LRESULT GameWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         return 1;
     case WM_NCHITTEST:
         return movable ? HTCAPTION : HTCLIENT;
+    case WM_ENTERSIZEMOVE:
+        world.Disconnect(*this);
+        return 0;
+    case WM_EXITSIZEMOVE:
+        world.Snap(*this);
+        return 0;
     case WM_CLOSE:
         PostQuitMessage(0);
         return 0;

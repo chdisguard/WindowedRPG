@@ -14,7 +14,8 @@ Floor::Floor(std::vector<std::string> rows) : rows(std::move(rows)) {
             throw std::invalid_argument("Floor rows must have the same width");
         }
         for (char tile : row) {
-            if (std::string_view(".gsdw").find(tile) == std::string_view::npos) {
+            if (std::string_view(".gsdwk").find(tile) == std::string_view::npos &&
+                !((tile == 'f' || tile == 'p') && Rows() == 1 && Columns() == 1)) {
                 throw std::invalid_argument("Unknown floor tile");
             }
             hasTile = hasTile || tile != '.';
@@ -30,10 +31,13 @@ FloorTile Floor::At(int x, int y) const {
         return FloorTile::Empty;
     }
     switch (rows[y][x]) {
+    case 'k': return FloorTile::Stone;
     case 'g': return FloorTile::Grass;
     case 's': return FloorTile::Sand;
     case 'd': return FloorTile::Dock;
     case 'w': return FloorTile::Water;
+    case 'p': return FloorTile::Platform;
+    case 'f': return FloorTile::Ferry;
     default: return FloorTile::Empty;
     }
 }
@@ -51,10 +55,12 @@ bool Floor::Contains(float x, float y) const {
 
 bool Floor::CanWalk(float x, float y) const {
     // Вода входит в форму окна, но пешком по ней пока ходить нельзя.
+    if (IsFerry()) return Contains(x, y);
     return Contains(x, y) && IsWalkable(static_cast<int>(x) / TileSize, static_cast<int>(y) / TileSize);
 }
 
 RECT Floor::OccupiedBounds() const {
+    if (IsFerry()) return {0, 0, DeckSize, DeckSize};
     RECT bounds{Columns() * TileSize, Rows() * TileSize, 0, 0};
     for (int y = 0; y < Rows(); ++y) {
         for (int x = 0; x < Columns(); ++x) {

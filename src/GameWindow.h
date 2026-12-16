@@ -7,6 +7,34 @@
 
 class World;
 
+struct Aura {
+    bool red = false;
+    bool blue = false;
+    float phase = 0;
+    Gdiplus::PointF desired{}, actual{};
+};
+class FloatingWindow {
+public:
+    FloatingWindow() = default;
+    FloatingWindow(const FloatingWindow&) = delete;
+    FloatingWindow& operator=(const FloatingWindow&) = delete;
+    ~FloatingWindow();
+    void Draw(HWND owner, const Sprite& sprite, POINT center, int size, int lift,
+        const Aura& aura = {}, bool outlineOnly = false, bool interactive = false);
+    void Hide();
+    void Raise() const;
+    void Reset();
+    bool Visible() const { return handle && IsWindowVisible(handle); }
+    void Overlay(HWND owner, POINT destination, SIZE extent,
+        const std::function<void(Gdiplus::Graphics&)>& paint, bool interactive=false);
+
+private:
+    HWND handle = nullptr;
+    const SpriteFrame* lastFrame = nullptr;
+    int lastSize = 0;
+    int lastLift = 0;
+};
+
 struct Overhang {
     const SpriteFrame* frame;
     int x, y, size;

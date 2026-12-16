@@ -11,9 +11,10 @@
 inline constexpr int TileSize = 48;
 inline constexpr int DefaultPixelScale = 2;
 
-enum class FloorTile { Empty, Grass, Sand, Dock, Water };
+inline constexpr int DeckSize = 44;
+enum class FloorTile { Empty, Grass, Sand, Dock, Water, Ferry, Platform, Stone };
 
-using FloorSprites = std::array<Sprite, 5>;
+using FloorSprites = std::array<Sprite, 8>;
 
 class Floor {
 public:
@@ -21,7 +22,9 @@ public:
 
     int Columns() const { return static_cast<int>(rows.front().size()); }
     int Rows() const { return static_cast<int>(rows.size()); }
-    int CellSize() const { return TileSize; }
+    bool IsPlatform() const { return rows.front() == "p"; }
+    bool IsFerry() const { return rows.front() == "f" || IsPlatform(); }
+    int CellSize() const { return IsFerry() ? DeckSize : TileSize; }
     FloorTile At(int x, int y) const;
     bool HasTile(int x, int y) const { return At(x, y) != FloorTile::Empty; }
     bool IsWalkable(int x, int y) const;
