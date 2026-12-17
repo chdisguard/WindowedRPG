@@ -3,6 +3,7 @@ project(WindowedRPG LANGUAGES CXX)
 
 add_library(WindowedRPG STATIC
     src/Islands.cpp
+    src/Progress.cpp
     src/Floor.cpp
     src/GameWindow.cpp
     src/Scene.cpp
