@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(WindowedRPG LANGUAGES CXX)
 
 add_library(WindowedRPG STATIC
+    src/Display.cpp
     src/Islands.cpp
     src/Progress.cpp
     src/Floor.cpp
