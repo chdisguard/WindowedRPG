@@ -246,6 +246,7 @@ private:
     }
 
     void Land(Object& object);
+    void CheckImpacts(Object& item, Position start);
     void DrawPower() const;
     Object* hovered = nullptr;
     Object* dragged = nullptr;

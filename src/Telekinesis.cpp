@@ -239,6 +239,75 @@ void World::Land(Object& item) {
     item.flight->motion = Motion::Outside;
 }
 
+void World::CheckImpacts(Object& item, Position start) {
+    auto& flight = *item.flight;
+    const auto& frame = item.sprite.CurrentFrame();
+    if (item.damageFactor <= 0 || frame.silhouette.empty()) return;
+    const float sx = float(item.spriteSize) / frame.image->GetWidth();
+    const float sy = float(item.spriteSize) / frame.image->GetHeight();
+    const float half = item.spriteSize * 0.5f;
+    const float scale = float(item.window->Scale());
+    const auto delta = Position{item.position.x - start.x, item.position.y - start.y};
+    const float speed = std::hypot(flight.velocity.x, flight.velocity.y);
+    Character* target = nullptr;
+    float first = 2.f;
+    for (const auto& actor : characters) {
+        if (!actor->Alive() || actor->held) continue;
+        // Квестовые собеседники нужны до конца путешествия.
+        if (archipelago && !actor->enemy && &actor->hp != stats) continue;
+        const auto& body = actor->object.sprite.CurrentFrame();
+        if (body.silhouette.empty()) continue;
+        // Летящий предмет может задеть голову. Берём видимое тело в координатах окна предмета.
+        const auto rect = actor->SpriteRect(*item.window);
+        const float ax = float(actor->object.spriteSize) / body.image->GetWidth();
+        const float ay = float(actor->object.spriteSize) / body.image->GetHeight();
+        const float x = rect.X / scale + half;
+        const float y = rect.Y / scale + half + flight.lift;
+        const float left = x + body.bounds.left * ax - frame.bounds.right * sx;
+        const float right = x + body.bounds.right * ax - frame.bounds.left * sx;
+        const float top = y + body.bounds.top * ay - frame.bounds.bottom * sy;
+        const float bottom = y + body.bounds.bottom * ay - frame.bounds.top * sy;
+
+        // Пересекаем интервалы по обеим осям на всём пути за шаг симуляции.
+        float entry = 0, exit = 1;
+        auto crosses = [&](float p, float step, float low, float high) {
+            if (step == 0) return p >= low && p <= high;
+            const float a = (low - p) / step, b = (high - p) / step;
+            entry = std::max(entry, std::min(a, b));
+            exit = std::min(exit, std::max(a, b));
+            return entry <= exit;
+        };
+        auto& contacts = flight.contacts;
+        auto previous = std::find(contacts.begin(), contacts.end(), actor.get());
+        const bool hit = crosses(start.x, delta.x, left, right) && crosses(start.y, delta.y, top, bottom);
+        if (hit && previous == contacts.end() && speed >= 60.f) {
+            if (entry < first) {
+                first = entry;
+                target = actor.get();
+            }
+            continue;
+        }
+        const bool inside = hit && exit >= 1;
+        if (inside && previous == contacts.end())
+            contacts.push_back(actor.get());
+        else if (!inside && previous != contacts.end())
+            contacts.erase(previous);
+    }
+    if (!target) return;
+
+    // Возвращаемся к первому касанию, чтобы предмет не пробил цель за один шаг.
+    item.position = {start.x + delta.x * first, start.y + delta.y * first};
+    flight.contacts.push_back(target);
+    if (target->TakeDamage(std::lround(item.damageFactor * speed))) {
+        if (target->enemy) target->alerted = true;
+        if (target->stun <= 0) target->knockback = flight.velocity;
+    }
+    item.sprite.Flash();
+    flight.velocity.x *= -0.5f;
+    flight.velocity.y *= -0.5f;
+    sounds.PlayEvent(speed >= 170.f ? Sound::HeavyHit : Sound::Hit);
+}
+
 void World::UpdatePower(Character& player, std::vector<Eye>& eyes, float dt) {
     POINT cursor{};
     GetCursorPos(&cursor);
@@ -315,6 +384,7 @@ void World::UpdatePower(Character& player, std::vector<Eye>& eyes, float dt) {
         const Position start = item.position;
         item.position.x += f.velocity.x * dt;
         item.position.y += f.velocity.y * dt;
+        if (!stored && dt > 0) CheckImpacts(item, start);
         Constrain(item, screen);
     }
 }

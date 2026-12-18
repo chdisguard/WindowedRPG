@@ -110,6 +110,20 @@ void Sprite::Draw(Gdiplus::Graphics& graphics, const Gdiplus::Rect& rectangle) c
         return;
     }
     auto* image = (*clip)[frame].image.get();
+    if (flashTime > 0) {
+        // Осветляем только этот экземпляр. Альфа и общие кадры библиотеки не меняются.
+        const float white = 0.95f * flashTime * flashTime * flashTime;
+        const float base = 1.f - white;
+        Gdiplus::ColorMatrix tint = {{
+            {base, 0, 0, 0, 0}, {0, base, 0, 0, 0}, {0, 0, base, 0, 0},
+            {0, 0, 0, 1, 0}, {white, white, white, 0, 1}
+        }};
+        Gdiplus::ImageAttributes effect;
+        effect.SetColorMatrix(&tint);
+        graphics.DrawImage(image, rectangle, 0, 0, image->GetWidth(), image->GetHeight(),
+            Gdiplus::UnitPixel, &effect);
+        return;
+    }
     graphics.DrawImage(image, rectangle, 0, 0,
         static_cast<int>(image->GetWidth()), static_cast<int>(image->GetHeight()), Gdiplus::UnitPixel);
 }
