@@ -3,6 +3,8 @@ project(WindowedRPG LANGUAGES CXX)
 
 add_library(WindowedRPG STATIC
     src/Display.cpp
+    src/Interface.cpp
+    src/InterfaceDraw.cpp
     src/Islands.cpp
     src/Progress.cpp
     src/Floor.cpp
