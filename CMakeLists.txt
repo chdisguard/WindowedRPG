@@ -3,6 +3,7 @@ project(WindowedRPG LANGUAGES CXX)
 
 add_library(WindowedRPG STATIC
     src/Display.cpp
+    src/SoundManager.cpp
     src/Interface.cpp
     src/InterfaceDraw.cpp
     src/Islands.cpp
