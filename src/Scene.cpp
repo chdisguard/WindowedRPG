@@ -426,12 +426,14 @@ bool SceneMap::Update(Position velocity, float dt) {
     }
     if (stats.Has(Haste)) velocity = {velocity.x * 1.2f, velocity.y * 1.2f};
     if (current->radiusX) {
+        UpdateSky(dt);
         if (!player->Alive() && inAir) EndFlight(false);
     }
     const auto exit = world.Move(*player, velocity, dt);
     const bool switched = exit && Switch(*exit);
     // Патруль идёт в игровом времени, поэтому пауза и загрузка сохраняют фазу движения.
     patrolTime += dt;
+    UpdateEnemies(dt);
     world.Update(dt);
     world.UpdatePower(*player, stats.eyes, dt);
     if (!player->Alive()) world.StopDrag();
