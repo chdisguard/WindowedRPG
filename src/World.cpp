@@ -68,6 +68,8 @@ World::World() {
     floorSprites[static_cast<size_t>(FloorTile::Sand)].SetClip(sprites.Load(L"Sprites/floor/sand.png"));
     floorSprites[static_cast<size_t>(FloorTile::Dock)].SetClip(sprites.Load(L"Sprites/floor/dock.png"));
     floorSprites[static_cast<size_t>(FloorTile::Water)].SetClip(sprites.Load(L"Sprites/floor/water.png"));
+    floorSprites[static_cast<size_t>(FloorTile::Platform)].SetClip(sprites.Load(L"Sprites/ferry/stone.png"));
+    floorSprites[static_cast<size_t>(FloorTile::Ferry)].SetClip(sprites.Load(L"Sprites/ferry/deck.png"));
 }
 
 GameWindow& World::AddWindow(HINSTANCE instance, Floor floor, int scale, bool movable, int x, int y) {

@@ -20,6 +20,8 @@ void CreateScenes(SceneMap& map) {
         {Floor({".ggg.", "gggg.", "gsgdd", ".ss.."}), Anchor::Start, Anchor::Center,
             0, 0, false, {{2, 1, L"Sprites/box/box.png", BoxBase, false, "farm-crate"}}},
         {Floor({"..ss.", ".sggg", "ddggg", "..ss."}), Anchor::End, Anchor::Center},
+        {Floor({"f"}), Anchor::Start, Anchor::Center, 240, 24},
+        {Floor({"p"}), Anchor::End, Anchor::Center, 192, -24}
     };
     farm.playerStart = {120, 120};
     farm.dock = dock;
@@ -36,6 +38,8 @@ void CreateScenes(SceneMap& map) {
         {Floor({".ss..", "ssddd", "wwwdd", ".ww.."}), Anchor::Start, Anchor::Center},
         {Floor({".ggg.", "gggss", ".ggss", "..dd."}), Anchor::End, Anchor::Center,
             0, 0, false, {{3, 1, L"Sprites/box/box.png", BoxBase, false, "cove-crate"}}},
+        {Floor({"f"}), Anchor::Start, Anchor::Center, 240, -24},
+        {Floor({"p"}), Anchor::End, Anchor::Center, 240, -24}
     };
     pirates.playerWindow = 1;
     pirates.playerStart = {168, 72};

@@ -13,6 +13,7 @@ add_library(WindowedRPG STATIC
     src/Scene.cpp
     src/World.cpp
     src/Telekinesis.cpp
+    src/Ferry.cpp
     src/FloatingWindow.cpp
     src/Sprite.cpp
 )

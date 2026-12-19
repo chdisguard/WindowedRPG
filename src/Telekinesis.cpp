@@ -347,6 +347,19 @@ void World::UpdatePower(Character& player, std::vector<Eye>& eyes, float dt) {
         if (item.captive && item.captive->stun > 0) item.sprite.Flash();
         f.time += dt;
         f.phase = AdvancePhase(f.phase, &item == dragged ? 56.f : 30.f, dt);
+        if (auto* vessel = VesselOf(&item)) {
+            const auto center = Center(item);
+            const float s = float(item.window->Scale());
+            const Position pull{(cursor.x - center.x) / s + grab.x, (cursor.y - center.y) / s + grab.y};
+            f.desired = dragged == &item ? Limited({pull.x * 4 * strength, pull.y * 4 * strength},
+                                                   (item.window->Ground().IsPlatform() ? 156.f : 52.f) * strength)
+                                         : Position{};
+            const float response = 1 - std::exp(-dt * 9.f);
+            f.velocity.x += (f.desired.x - f.velocity.x) * response;
+            f.velocity.y += (f.desired.y - f.velocity.y) * response;
+            Sail(*vessel, {f.velocity.x * dt, f.velocity.y * dt});
+            continue;
+        }
         f.lift = std::min(f.lift + dt * 32, 7 + std::sin(f.time * 4));
         const auto bounds = item.window->Bounds();
         const float scale = float(item.window->Scale());
