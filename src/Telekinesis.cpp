@@ -479,3 +479,34 @@ void World::ReleasePower() {
     for (auto& eye : stats->eyes)
         if (eye != Eye::Missing) eye = Eye::Closed;
 }
+
+void World::Storm(Position center, float time, float dt) {
+    int index = 0;
+    for (auto& item : objects) {
+        if (item.powerId.empty() || item.captive) continue;
+        // Следующий предмет тянется к предыдущему с запаздыванием по фазе.
+        const float phase = time * 4.6f - index * 1.12f;
+        const float delay = .18f + .055f * index++;
+        if (time < delay) break;
+        if (!item.flight) item.flight = std::make_unique<Flight>();
+        auto& f = *item.flight;
+        f.motion = Motion::Held;
+        f.lift = 7;
+        auto b = item.window->Bounds();
+        const float z = float(item.window->Scale());
+        const Position start = item.position;
+        const float dx = (center.x - b.left) / z + std::cos(phase) * 46 - start.x;
+        const float dy = (center.y - b.top) / z + std::sin(phase) * 36 - start.y;
+        const float gain = std::min(12.f, 510.f / std::max(1.f, std::hypot(dx, dy)));
+        const float pull = 1 - std::exp(-13 * dt);
+        f.velocity.x += (gain * dx - f.velocity.x) * pull;
+        f.velocity.y += (gain * dy - f.velocity.y) * pull;
+        item.position.x += f.velocity.x * dt;
+        item.position.y += f.velocity.y * dt;
+        Constrain(item, screen);
+        CheckImpacts(item, start);
+        center = {b.left + z * item.position.x, b.top + z * item.position.y};
+    }
+}
+
+// Проверяем весь шаг, включая удалённый захват в инвентарь и тягу вознесения.

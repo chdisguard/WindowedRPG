@@ -428,6 +428,12 @@ bool SceneMap::Update(Position velocity, float dt) {
     if (current->radiusX) {
         UpdateSky(dt);
         if (!player->Alive() && inAir) EndFlight(false);
+        const bool lift = world.HasFocus() && (GetAsyncKeyState(VK_SPACE) & 0x8000);
+        if (inAir || (lift && CanAscend())) {
+            const auto* before = current;
+            SetFlight(lift, velocity, dt);
+            return current != before;
+        }
     }
     const auto exit = world.Move(*player, velocity, dt);
     const bool switched = exit && Switch(*exit);

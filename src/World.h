@@ -178,6 +178,7 @@ public:
     void BuildBarriers();
     bool CrossesBarrier(const GameWindow& window,Position from,Position to) const;
     void ReleasePower();
+    void Storm(Position center, float time, float dt);
 
     RECT Screen() const { return screen; }
 

@@ -67,6 +67,7 @@ public:
     bool testing = false;
     Dialogue Journal() const;
     const Dialogue* Interact();
+    void SetFlight(bool pressed, Position velocity, float dt);
     void Start(const std::string& name);
     bool Switch(ScreenExit exit);
     void RefreshMonitor(int scale = 0);
@@ -109,8 +110,12 @@ private:
     void TransferItems(const std::string& destination, const ActorState& spawn);
     void ContinueFlight(ScreenExit exit);
     std::optional<ActorState> PlatformEntry(const Scene& next, SceneLayout& layout, ScreenExit exit) const;
+    bool CanAscend() const;
+    void BeginFlight();
+    bool LandHero();
     void EndFlight(bool landed);
     void UpdateFall(float dt);
+    void DrawLightning(POINT eyes);
     void UpdateEnemies(float dt);
     void UpdateSky(float dt);
     void UpdateGates(float dt);
