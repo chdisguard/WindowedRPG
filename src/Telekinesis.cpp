@@ -397,6 +397,7 @@ void World::UpdatePower(Character& player, std::vector<Eye>& eyes, float dt) {
         const Position start = item.position;
         item.position.x += f.velocity.x * dt;
         item.position.y += f.velocity.y * dt;
+        LimitGateMotion(item, start);
         if (!stored && dt > 0) CheckImpacts(item, start);
         Constrain(item, screen);
     }
@@ -503,6 +504,7 @@ void World::Storm(Position center, float time, float dt) {
         f.velocity.y += (gain * dy - f.velocity.y) * pull;
         item.position.x += f.velocity.x * dt;
         item.position.y += f.velocity.y * dt;
+        LimitGateMotion(item, start);
         Constrain(item, screen);
         CheckImpacts(item, start);
         center = {b.left + z * item.position.x, b.top + z * item.position.y};
@@ -510,3 +512,19 @@ void World::Storm(Position center, float time, float dt) {
 }
 
 // Проверяем весь шаг, включая удалённый захват в инвентарь и тягу вознесения.
+void World::LimitGateMotion(Object& item, Position start) const {
+    if (!CrossesBarrier(*item.window, start, item.position)) return;
+    auto& flight = *item.flight;
+    const Position slideX{item.position.x,start.y}, slideY{start.x,item.position.y};
+    if (!CrossesBarrier(*item.window,start,slideX)) {
+        item.position=slideX;
+        flight.velocity.y=0;
+    } else if (!CrossesBarrier(*item.window,start,slideY)) {
+        item.position=slideY;
+        flight.velocity.x=0;
+    } else {
+        item.position=start;
+        flight.velocity={};
+    }
+    if (flight.motion == Motion::Inventory) flight.motion = Motion::Held;
+}

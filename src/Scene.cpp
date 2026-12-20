@@ -426,6 +426,8 @@ bool SceneMap::Update(Position velocity, float dt) {
     }
     if (stats.Has(Haste)) velocity = {velocity.x * 1.2f, velocity.y * 1.2f};
     if (current->radiusX) {
+        if (!inAir) CheckQuest();
+        UpdateGates(dt);
         UpdateSky(dt);
         if (!player->Alive() && inAir) EndFlight(false);
         const bool lift = world.HasFocus() && (GetAsyncKeyState(VK_SPACE) & 0x8000);

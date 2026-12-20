@@ -64,6 +64,7 @@ public:
 
     void Add(Scene scene);
     void BuildAtlas();
+    void DeveloperMenu();
     bool testing = false;
     Dialogue Journal() const;
     const Dialogue* Interact();

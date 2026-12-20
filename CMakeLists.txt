@@ -7,6 +7,7 @@ add_library(WindowedRPG STATIC
     src/Interface.cpp
     src/InterfaceDraw.cpp
     src/Islands.cpp
+    src/Quest.cpp
     src/Ascension.cpp
     src/Combat.cpp
     src/Progress.cpp

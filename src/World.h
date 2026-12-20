@@ -249,6 +249,7 @@ private:
     void Land(Object& object);
     void CheckImpacts(Object& item, Position start);
     void DrawPower() const;
+    void LimitGateMotion(Object& item, Position start) const;
     Object* hovered = nullptr;
     Object* dragged = nullptr;
     Object* lastClick = nullptr;

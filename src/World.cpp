@@ -64,6 +64,7 @@ namespace {
 }
 
 World::World() {
+    floorSprites[static_cast<size_t>(FloorTile::Stone)].SetClip(sprites.Load(L"Sprites/atlas/stone.png"));
     floorSprites[static_cast<size_t>(FloorTile::Grass)].SetClip(sprites.Load(L"Sprites/floor/grass.png"));
     floorSprites[static_cast<size_t>(FloorTile::Sand)].SetClip(sprites.Load(L"Sprites/floor/sand.png"));
     floorSprites[static_cast<size_t>(FloorTile::Dock)].SetClip(sprites.Load(L"Sprites/floor/dock.png"));
