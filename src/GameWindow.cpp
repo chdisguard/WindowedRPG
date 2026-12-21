@@ -95,6 +95,15 @@ void GameWindow::SetLayout(int x, int y, int newScale) {
 }
 
 void GameWindow::ApplyRegion(HRGN region) {
+    // Последняя доска может быть короче тайла. Не показываем остаток на соседнем мониторе.
+    if (world.archipelago && !floor.IsFerry()) {
+        RECT clip = world.Screen(), bounds{};
+        GetWindowRect(handle, &bounds);
+        OffsetRect(&clip, -bounds.left, -bounds.top);
+        HRGN visible = CreateRectRgnIndirect(&clip);
+        CombineRgn(region, region, visible, RGN_AND);
+        DeleteObject(visible);
+    }
     // После успешного вызова Windows сама освободит регион.
     if (!SetWindowRgn(handle, region, TRUE)) {
         DeleteObject(region);
