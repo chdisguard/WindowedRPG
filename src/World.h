@@ -109,6 +109,7 @@ struct CharacterProfile {
     Hitbox hitbox{10, 5, 0, -3};
     int maxHealth = 100;
     bool aerial = false, boss = false, giantSlime = false;
+    bool crab = false;
     int reward = 12, attack = 6;
     float speed = 34, reach = 20, recovery = 1.4f;
     bool enemy = false, smallEnemy = false, NotStaggerable = false;
@@ -136,7 +137,8 @@ struct Character {
     PlayerStats* stats = nullptr;
     bool enemy = false, NotStaggerable = false, held = false;
     bool aerial = false, boss = false, giantSlime = false;
-    bool alerted = false;
+    bool alerted = false, dancing = false;
+    const SpriteClip* dance = nullptr;
     mutable FloatingWindow sky;
     int reward = 12;
     float stun = 0, cooldown = 0, windup = 0;
@@ -178,6 +180,7 @@ public:
     void BuildBarriers();
     bool CrossesBarrier(const GameWindow& window,Position from,Position to) const;
     void ReleasePower();
+    void FreeDancers();
     void Storm(Position center, float time, float dt);
 
     RECT Screen() const { return screen; }

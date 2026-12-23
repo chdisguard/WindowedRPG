@@ -57,7 +57,7 @@ Object* World::Pick(POINT point) {
     long bottom = LONG_MIN;
     for (auto& item : objects) {
         if (auto* actor = item.captive) {
-            if (!stats || !stats->Has(Grip) || !actor->Alive()) continue;
+            if (!stats || !stats->Has(Grip) || actor->dancing || !actor->Alive()) continue;
             if (!item.flight) {
                 item.window = actor->object.window;
                 item.position = actor->object.position;
@@ -252,7 +252,7 @@ void World::CheckImpacts(Object& item, Position start) {
     Character* target = nullptr;
     float first = 2.f;
     for (const auto& actor : characters) {
-        if (!actor->Alive() || actor->held) continue;
+        if (!actor->Alive() || actor->held || actor->dancing) continue;
         // Квестовые собеседники нужны до конца путешествия.
         if (archipelago && !actor->enemy && &actor->hp != stats) continue;
         const auto& body = actor->object.sprite.CurrentFrame();
@@ -461,6 +461,20 @@ void World::RestoreItem(const ItemState& state, const std::wstring& spritePath, 
     Constrain(item, screen);
     if (state.slot < 0) Land(item);
     objects.push_back(std::move(item));
+}
+
+void World::FreeDancers() {
+    // Освобождаем только крабов, сохраняя ящики и управление платформой.
+    for (auto& item : objects) {
+        if (!item.captive || !item.captive->dance) continue;
+        if (dragged == &item) StopDrag();
+        if (hovered == &item) hovered = nullptr;
+        if (lastClick == &item) lastClick = nullptr;
+        if (!item.flight) continue;
+        if (item.flight->slot >= 0) stats->eyes.at(item.flight->slot) = Eye::Closed;
+        item.flight.reset();
+        item.captive->held = false;
+    }
 }
 
 void World::ReleasePower() {

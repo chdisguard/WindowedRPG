@@ -23,6 +23,8 @@ void SoundManager::Initialize(int volume) {
     RegisterEvent(Sound::Land, L"impactWood_medium_001.mp3", 0.7f);
     RegisterEvent(Sound::Hit, L"impactPunch_medium_002.mp3", 0.85f);
     RegisterEvent(Sound::HeavyHit, L"impactPunch_heavy_000.mp3", 1.f);
+    if (!mciSendStringW(L"open \"Sounds\\crab_rave.mp3\" alias crab_rave", nullptr, 0, nullptr))
+        mciSendStringW(L"set crab_rave time format milliseconds", nullptr, 0, nullptr);
     SetMasterVolume(volume);
 }
 
@@ -42,6 +44,7 @@ void SoundManager::RegisterEvent(Sound event, const wchar_t* file, float gain) {
 
 void SoundManager::SetMasterVolume(int volume) {
     masterVolume01 = std::clamp(volume, 0, 100) / 100.f;
+    ApplyPlaybackVolume(L"crab_rave", masterVolume01 * .65f);
     for (const auto& route : routes) {
         if (!route.alias.empty()) ApplyPlaybackVolume(route.alias, masterVolume01 * route.gain);
     }
@@ -55,7 +58,35 @@ bool SoundManager::PlayEvent(Sound event) {
     return mciSendStringW(play.c_str(), nullptr, 0, nullptr) == 0;
 }
 
+bool SoundManager::StartRave() {
+    // Даже при нулевой громкости позиция дорожки задаёт ритм танца.
+    const auto command = L"play crab_rave from " + std::to_wstring(RaveStartMs);
+    raveActive = mciSendStringW(command.c_str(), nullptr, 0, nullptr) == 0;
+    ravePaused = false;
+    return raveActive;
+}
+
+void SoundManager::PauseRave(bool pause) {
+    if (!raveActive || pause == ravePaused) return;
+    if (!mciSendStringW(pause ? L"pause crab_rave" : L"resume crab_rave", nullptr, 0, nullptr))
+        ravePaused = pause;
+}
+
+void SoundManager::StopRave() {
+    if (raveActive) mciSendStringW(L"stop crab_rave", nullptr, 0, nullptr);
+    raveActive = ravePaused = false;
+}
+
+int SoundManager::RavePositionMs() const {
+    wchar_t result[64]{};
+    if (!raveActive || mciSendStringW(L"status crab_rave mode", result, 64, nullptr) ||
+        !wcscmp(result, L"stopped") || mciSendStringW(L"status crab_rave position", result, 64, nullptr))
+        return -1;
+    return _wtoi(result);
+}
+
 SoundManager::~SoundManager() {
+    ClosePlaybackAlias(L"crab_rave");
     for (const auto& route : routes) ClosePlaybackAlias(route.alias);
 }
 

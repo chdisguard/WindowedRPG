@@ -20,6 +20,11 @@ public:
     void Initialize(int volume);
     void SetMasterVolume(int volume);
     bool PlayEvent(Sound event);
+    bool StartRave();
+    void PauseRave(bool pause);
+    void StopRave();
+    int RavePositionMs() const;
+    static constexpr int RaveStartMs = 38000;
 
 private:
     struct RoutedSound {
@@ -31,5 +36,6 @@ private:
     void ClosePlaybackAlias(const std::wstring& alias);
 
     std::array<RoutedSound, static_cast<size_t>(Sound::Count)> routes{};
+    bool raveActive = false, ravePaused = false;
     float masterVolume01 = 0;
 };

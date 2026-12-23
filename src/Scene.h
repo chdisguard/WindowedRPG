@@ -35,6 +35,7 @@ struct SceneCharacter {
     Position position;
     CharacterProfile profile;
     Dialogue dialogue;
+    bool afterCaptain = false;
 };
 
 struct SceneLayout {
@@ -118,6 +119,9 @@ private:
     void UpdateFall(float dt);
     void DrawLightning(POINT eyes);
     void UpdateEnemies(float dt);
+    void UpdateRave(float dt);
+    double raveTime = 0;
+    bool raveAudio = false;
     void UpdateSky(float dt);
     void UpdateGates(float dt);
     float flightTime = 0;

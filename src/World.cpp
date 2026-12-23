@@ -127,7 +127,7 @@ Object& World::PlaceObject(GameWindow& window, int tileX, int tileY, const std::
 }
 
 bool Character::TakeDamage(int amount) {
-    if (amount <= 0 || !Alive()) return false;
+    if (dancing || amount <= 0 || !Alive()) return false;
     static std::mt19937 rolls(std::random_device{}());
     if (stats && &hp == stats && stats->Has(Dodge) && std::bernoulli_distribution(.2)(rolls)) return false;
     const bool broken = stun > 0;
@@ -176,8 +176,12 @@ Character& World::AddCharacter(GameWindow& window, Position position, const Char
     float highestSole = static_cast<float>(profile.size);
     const std::array directions{L"north", L"south", L"west", L"east"};
     for (size_t i = 0; i < directions.size(); ++i) {
-        character->idle[i] = &sprites.Load(folder + L"/idle_" + directions[i] + L".gif");
-        character->walk[i] = &sprites.Load(folder + L"/walk_" + directions[i] + L".gif");
+        if (folder.ends_with(L".png")) {
+            character->idle[i] = character->walk[i] = &sprites.Load(folder);
+        } else {
+            character->idle[i] = &sprites.Load(folder + L"/idle_" + directions[i] + L".gif");
+            character->walk[i] = &sprites.Load(folder + L"/walk_" + directions[i] + L".gif");
+        }
         // Берём самую низкую точку среди всех поз, чтобы при повороте ноги не ушли под край.
         for (const auto* clip : {character->idle[i], character->walk[i]}) {
             for (const auto& frame : *clip) {
@@ -203,6 +207,7 @@ Character& World::AddCharacter(GameWindow& window, Position position, const Char
         view->ReserveSpriteSpace(profile.size + profile.clearance, (profile.size + 1) / 2 + std::abs(profile.pivotX));
     }
     character->stats = stats;
+    if (profile.crab) character->dance = &sprites.Load(L"Sprites/atlas/dance.gif");
     character->enemy = profile.enemy;
     character->reward = profile.reward;
     character->NotStaggerable = profile.NotStaggerable;
@@ -448,7 +453,9 @@ float World::LimitByCollisions(const Object& mover, float distance, bool horizon
         check(object);
     }
     for (const auto& character : characters) {
-        if (character->Alive() && !character->aerial && !character->held) check(character->object);
+        // Пока крабы танцуют, они не должны запирать героя в кругу.
+        if (character->Alive() && !character->aerial && !character->held && !character->dancing)
+            check(character->object);
     }
     return distance;
 }
@@ -587,6 +594,7 @@ void World::Update(float dt) {
         }
     }
     for (auto& character : characters) {
+        if (character->dancing) continue;
         if (character->stun > 0) {
             character->stun = std::max(0.f, character->stun - dt);
             if (character->stun > 0) {

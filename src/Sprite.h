@@ -29,6 +29,7 @@ class Sprite {
 public:
     void SetClip(const SpriteClip& newClip);
     void Update(float dt);
+    void SetFrame(size_t index) { frame = index % clip->size(); elapsed = 0; }
     void ClearFlash() { flashTime = 0; }
     void Flash() { flashTime = 1.f; }
     float FlashTime() const { return flashTime; }

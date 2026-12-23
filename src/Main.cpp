@@ -71,7 +71,9 @@ namespace {
                 }
                 if (quit) break;
                 const auto now = Clock::now();
-                if (ui.Current() == Panel::Hud && SyncWindows()) {
+                const bool running = ui.Current() == Panel::Hud && SyncWindows();
+                map.GetWorld().sounds.PauseRave(!running || conversation);
+                if (running) {
                     elapsed += std::min(std::chrono::duration<float>(now - last).count(), 0.1f);
                     if (elapsed >= step) {
                         while (elapsed >= step) {
@@ -225,6 +227,7 @@ namespace {
                 if (ui.Current()==Panel::Hud && message.message==WM_KEYDOWN && message.wParam==VK_F2) {
                     if (!(message.lParam & (1L<<30))) {
                         conversation = nullptr;
+                        map.GetWorld().sounds.PauseRave(true);
                         map.DeveloperMenu();
                         DrawGame();
                     }

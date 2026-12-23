@@ -9,3 +9,7 @@
 - [click_002.ogg](https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/interface-sounds/click_002.ogg) из [interface-sounds](https://kenney.nl/assets/interface-sounds)
 - [powerUp2.ogg](https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/digital-audio/powerUp2.ogg) из [digital-audio](https://kenney.nl/assets/digital-audio)
 - [confirmation_002.ogg](https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/interface-sounds/confirmation_002.ogg) из [interface-sounds](https://kenney.nl/assets/interface-sounds)
+
+## Музыка крабового острова
+
+Noisestorm — Crab Rave (`crab_rave.mp3`).

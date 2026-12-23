@@ -478,6 +478,7 @@ namespace {
             else if (id == "C3" || id == "D2" || id == "D3")
                 type = i % 3;
             if (id == "A8") {
+                mob.crab = true;
                 mob.folder = L"Sprites/atlas";
                 mob.attack = 9;
                 mob.reward = 21;
@@ -579,7 +580,7 @@ namespace {
                               : id == "B7" || id == "C7" || id == "E7" || id == "F7" ? 3
                               : id == "D7" || id == "B6" || id == "F6"               ? 2
                                                                                      : 0;
-            for (int i = 0; i < birds; ++i) {
+            auto gullProfile = [&](int i) {
                 CharacterProfile gull{L"Sprites/gull"};
                 gull.enemy = gull.aerial = true;
                 gull.maxHealth = 28;
@@ -587,8 +588,10 @@ namespace {
                 gull.speed = 72 + (i % 3) * 12.f;
                 gull.recovery = 1.6f;
                 gull.reward = 65;
-                s.npcs.push_back({0, at(X(.13f + .18f * (i % 5)), Y(i % 2 ? .24f : .73f)), gull, {}});
-            }
+                return gull;
+            };
+            for (int i = 0; i < birds; ++i)
+                s.npcs.push_back({0, at(X(.13f + .18f * (i % 5)), Y(i % 2 ? .24f : .73f)), gullProfile(i), {}});
             if (north == 12) {
                 CharacterProfile captain{L"Sprites/pirate"};
                 captain.enemy = captain.boss = captain.NotStaggerable = true;
@@ -600,6 +603,12 @@ namespace {
                 captain.recovery = .88f;
                 captain.reward = 600;
                 s.npcs.push_back({0, at(0, -1), captain, {}});
+                // Новые чайки идут после капитана, чтобы не сдвинуть индексы старых сохранений.
+                for (int i = 0; i < 3; ++i) {
+                    auto gull = gullProfile(i);
+                    gull.folder += std::wstring(L"/") + L"XQC"[i] + L".png";
+                    s.npcs.push_back({0, at(X(.2f + .3f * i), Y(i == 1 ? .16f : .7f)), gull, {}, true});
+                }
             }
             if (north >= 9 || birds) {
                 const int num = north >= 9 ? 5 : 2;

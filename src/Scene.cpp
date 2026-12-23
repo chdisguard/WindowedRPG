@@ -203,6 +203,9 @@ void SceneMap::Open(const Scene& scene, const SceneLayout& layout, ActorState he
     gateTime[0] = gateTime[1] = 0;
     fallTime = 0;
     inAir = world.ascending = false;
+    world.sounds.StopRave();
+    raveTime = scene.name == "A8" ? -2.0 : 0.0;
+    raveAudio = false;
     world.Clear();
     world.archipelago = scene.radiusX != 0;
     world.ferryLocked = scene.name == "C2" && !stats.FerryReady();
@@ -254,6 +257,7 @@ void SceneMap::Open(const Scene& scene, const SceneLayout& layout, ActorState he
     const auto health = npcHealth.find(scene.name);
     for (size_t i = 0; i < scene.npcs.size(); ++i) {
         const auto& npc = scene.npcs[i];
+        if (npc.afterCaptain && (!stats.defeated || i >= savedNPCs.size())) break;
         const ActorState start{npc.window, npc.position};
         npcs.push_back(create(i >= savedNPCs.size() ? start : savedNPCs.at(i), npc.profile));
         if (health != npcHealth.end() && i < health->second.size()) npcs.back()->hp.health = health->second.at(i);
@@ -412,6 +416,7 @@ void SceneMap::RefreshMonitor(int scale) {
 }
 
 bool SceneMap::Update(Position velocity, float dt) {
+    if (raveTime != 0) UpdateRave(dt);
     protection = std::max(0.f, protection - dt);
     if (!player->Alive()) {
         respawnTime += dt;

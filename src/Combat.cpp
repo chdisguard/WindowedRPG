@@ -2,11 +2,51 @@
 #include <algorithm>
 #include <cmath>
 
+void SceneMap::UpdateRave(float dt) {
+    const bool waiting = raveTime < 0;
+    raveTime += dt;
+    if (raveTime < -0.000001) return;
+    if (waiting) {
+        world.FreeDancers();
+        raveAudio = world.sounds.StartRave();
+        raveTime = SoundManager::RaveStartMs / 1000.0;
+    }
+    // При недоступном аудиоустройстве танец длится до конца записи по игровым часам.
+    if (raveAudio && !waiting) {
+        const int position = world.sounds.RavePositionMs();
+        if (position < 0) raveTime = 0;
+        else if (position >= SoundManager::RaveStartMs) raveTime = position / 1000.0;
+    } else if (raveTime >= 161.281) {
+        raveTime = 0;
+    }
+    if (!raveTime) world.sounds.StopRave();
+    // 125 ударов в минуту. Четыре позы на долю, соседние крабы начинают с разных клешней.
+    const size_t frame = size_t(raveTime * 1000 + 420) / 120;
+    size_t index = 0;
+    for (auto* crab : npcs) {
+        if (!crab->dance || !crab->Alive()) continue;
+        auto& sprite = crab->object.sprite;
+        if (waiting) {
+            crab->dancing = true;
+            crab->stun = crab->windup = 0;
+            crab->knockback = {};
+            sprite.ClearFlash();
+            sprite.SetClip(*crab->dance);
+        }
+        if (raveTime) {
+            sprite.SetFrame(frame + (index++ % 2) * 4);
+        } else {
+            crab->dancing = false;
+            sprite.SetClip(*crab->idle[size_t(crab->facing)]);
+        }
+    }
+}
+
 void SceneMap::UpdateEnemies(float dt) {
     for (size_t i = 0; i < npcs.size(); ++i) {
         auto& enemy = *npcs[i];
         const auto& profile = current->npcs[i].profile;
-        if (!enemy.Alive()) continue;
+        if (!enemy.Alive() || enemy.dancing) continue;
         // Только сабля капитана достаёт до героя в воздухе.
         if (enemy.enemy && !enemy.aerial && (!inAir || profile.boss)) Pursue(enemy, profile, dt);
     }
@@ -57,6 +97,12 @@ void SceneMap::Pursue(Character& enemy, const CharacterProfile& profile, float d
 
 void SceneMap::UpdateSky(float dt) {
     auto* ground = activeWindows.front();
+    // Время появления — первый шаг после победы, в том числе при загрузке старой игры.
+    while (stats.defeated && npcs.size() < current->npcs.size()) {
+        const auto& next = current->npcs[npcs.size()];
+        if (!next.afterCaptain) break;
+        npcs.push_back(&world.AddCharacter(*ground, next.position, next.profile));
+    }
     const auto b = ground->Bounds(), hero = player->object.window->Bounds();
     const float z = float(ground->Scale());
     const auto feet = player->object.position;
